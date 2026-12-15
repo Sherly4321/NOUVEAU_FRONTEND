@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
-import { COLORS, RADIUS, SPACING, TOUCH_MIN, TYPOGRAPHY } from "../../theme/tokens";
+import { COLORS, PALETTE, SPACING, TOUCH_MIN, TYPOGRAPHY } from "../../theme/tokens";
 
 export interface TextFieldProps extends TextInputProps {
   label: string;
@@ -9,14 +9,14 @@ export interface TextFieldProps extends TextInputProps {
   required?: boolean;
 }
 
-/** Champ de saisie commun : libellé, aide, message d'erreur. */
+/** Champ « formulaire bancaire » : libellé en capitales, saisie soulignée (pas d'encadré). */
 export const TextField: React.FC<TextFieldProps> = ({ label, error, helper, required, style, ...inputProps }) => {
   const [focused, setFocused] = React.useState(false);
   return (
     <View style={styles.wrapper}>
-      <Text style={styles.label}>
+      <Text style={[styles.label, focused && { color: COLORS.primary }]}>
         {label}
-        {required ? <Text style={styles.required}> *</Text> : null}
+        {required ? <Text style={{ color: COLORS.accent }}> ·</Text> : null}
       </Text>
       <TextInput
         placeholderTextColor={COLORS.textLight}
@@ -36,14 +36,13 @@ export const TextField: React.FC<TextFieldProps> = ({ label, error, helper, requ
 };
 
 const styles = StyleSheet.create({
-  wrapper: { marginBottom: SPACING.md },
-  label: { ...TYPOGRAPHY.label, color: COLORS.textSecondary, marginBottom: SPACING.xs, textTransform: "uppercase" },
-  required: { color: COLORS.error },
+  wrapper: { marginBottom: SPACING.lg },
+  label: { ...TYPOGRAPHY.label, color: COLORS.textSecondary },
   input: {
-    minHeight: TOUCH_MIN + 4, borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surface, paddingHorizontal: SPACING.md, ...TYPOGRAPHY.body, color: COLORS.text,
+    minHeight: TOUCH_MIN, borderBottomWidth: 1, borderColor: COLORS.borderStrong, paddingHorizontal: 0,
+    paddingVertical: SPACING.sm, ...TYPOGRAPHY.body, fontSize: 17, color: COLORS.text, backgroundColor: "transparent",
   },
-  inputFocused: { borderColor: COLORS.primary, backgroundColor: COLORS.background },
+  inputFocused: { borderBottomWidth: 2, borderColor: PALETTE.gold },
   inputError: { borderColor: COLORS.error },
   error: { ...TYPOGRAPHY.caption, color: COLORS.error, marginTop: SPACING.xs },
   helper: { ...TYPOGRAPHY.caption, color: COLORS.textLight, marginTop: SPACING.xs },

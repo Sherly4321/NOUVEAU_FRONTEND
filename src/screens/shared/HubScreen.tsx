@@ -1,47 +1,62 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Card, Screen, ScreenHeader, StatusBadge } from "../../components/ui";
-import { COLORS, SPACING, TYPOGRAPHY, withAlpha } from "../../theme/tokens";
+import { LedgerRow, Screen, ScreenHeader, StatusBadge } from "../../components/ui";
+import { COLORS, SECTION_COLORS, SPACING, TYPOGRAPHY } from "../../theme/tokens";
 import { useResponsive } from "../../theme/useResponsive";
-import { contractState, featuresFor } from "../../navigation/featureRegistry";
+import { SECTIONS, contractState, featuresFor } from "../../navigation/featureRegistry";
 import { useSession } from "../../session/SessionContext";
 import type { AppStackParamList } from "../../navigation/types";
 
-/** Grille de toutes les fonctions accessibles à l'espace courant. */
+/**
+ * Registre des opérations : sommaire numéroté, organisé en sections comme la table des
+ * matières d'un livre de comptes (et non une grille de tuiles).
+ */
 export default function HubScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { espace, isReadOnly } = useSession();
-  const { gridColumns } = useResponsive();
+  const { columns } = useResponsive();
   if (!espace) return null;
   const features = featuresFor(espace);
+  let counter = 0;
 
   return (
     <Screen
       header={
         <ScreenHeader
           variant="tab"
-          title={isReadOnly ? "Consultation" : "Gestion"}
-          subtitle={`${features.length} fonctions`}
+          eyebrow={isReadOnly ? "Consultation · lecture seule" : "Administration · écriture"}
+          title={isReadOnly ? "Consultation" : "Registre des opérations"}
+          subtitle={`${features.length} fonctions, classées par nature d'opération.`}
           badge={<StatusBadge status={isReadOnly ? "lecture_seule" : "ecriture"} size="md" />}
         />
       }
     >
-      <View style={styles.grid}>
-        {features.map((f) => {
-          const state = contractState(f);
+      <View style={[styles.sections, columns > 1 && styles.twoCols]}>
+        {SECTIONS.map((s) => {
+          const items = features.filter((f) => f.section === s.key);
+          if (items.length === 0) return null;
           return (
-            <View key={f.key} style={{ width: `${100 / gridColumns}%`, padding: SPACING.xs }}>
-              <Card onPress={() => navigation.navigate("Feature", { key: f.key })} accessibilityLabel={f.label} style={styles.tile}>
-                <View style={[styles.iconBox, { backgroundColor: withAlpha(f.color, "1A") }]}>
-                  <Ionicons name={f.icon} size={24} color={f.color} />
-                </View>
-                <Text style={styles.label} numberOfLines={1}>{f.label}</Text>
-                <Text style={styles.desc} numberOfLines={2}>{f.description}</Text>
-                {state !== "publiee" ? <StatusBadge status="en_attente_contrat" label={state === "partielle" ? "Contrat partiel" : undefined} /> : null}
-              </Card>
+            <View key={s.key} style={[styles.section, columns > 1 && styles.half]}>
+              <View style={[styles.sectionHead, { borderBottomColor: SECTION_COLORS[s.key] }]}>
+                <Text style={styles.sectionTitle}>{s.label}</Text>
+                <Text style={styles.sectionCount}>{items.length}</Text>
+              </View>
+              {items.map((f) => {
+                counter += 1;
+                const state = contractState(f);
+                return (
+                  <LedgerRow
+                    key={f.key}
+                    index={String(counter).padStart(2, "0")}
+                    title={f.label}
+                    description={`${f.description} · ${f.lot}`}
+                    meta={state !== "publiee" ? <StatusBadge status="en_attente_contrat" label={state === "partielle" ? "Contrat partiel" : undefined} /> : undefined}
+                    onPress={() => navigation.navigate("Feature", { key: f.key })}
+                  />
+                );
+              })}
             </View>
           );
         })}
@@ -51,9 +66,11 @@ export default function HubScreen() {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -SPACING.xs },
-  tile: { minHeight: 150, gap: SPACING.xs },
-  iconBox: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-  label: { ...TYPOGRAPHY.bodyStrong, color: COLORS.text },
-  desc: { ...TYPOGRAPHY.caption, color: COLORS.textSecondary },
+  sections: { gap: SPACING.xl },
+  twoCols: { flexDirection: "row", flexWrap: "wrap", columnGap: SPACING.xl },
+  section: {},
+  half: { width: "47%" },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", borderBottomWidth: 2, paddingBottom: SPACING.sm },
+  sectionTitle: { ...TYPOGRAPHY.eyebrow, color: COLORS.text },
+  sectionCount: { ...TYPOGRAPHY.label, color: COLORS.textLight },
 });

@@ -31,7 +31,7 @@ npx expo export --platform web        # le bundle se construit
 ```
 
 ## Documentation
-- [docs/NAVIGATION_MAP.md](docs/NAVIGATION_MAP.md) : espaces, onglets, parcours, fonctions.
-- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) : jetons de style, composants, erreur unique.
+- [docs/NAVIGATION_MAP.md](docs/NAVIGATION_MAP.md) : espaces, rail et menu, parcours, fonctions.
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) : identité « Registre », jetons, polices, composants, erreur unique.
 - [docs/INTEGRATION.md](docs/INTEGRATION.md) : **comment Lorenzo Alan et Rosy branchent leurs écrans**.
 - [docs/PREUVE_LIVRAISON.md](docs/PREUVE_LIVRAISON.md) : contrôles exécutés et recette.

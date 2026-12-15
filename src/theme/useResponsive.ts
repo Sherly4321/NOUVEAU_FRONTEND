@@ -2,19 +2,22 @@ import { useWindowDimensions } from "react-native";
 import { BREAKPOINTS, SPACING } from "./tokens";
 
 /**
- * Comportement responsive commun : catégorie de largeur, colonnes de grille
- * conseillées et marge horizontale de page.
+ * Comportement responsive commun.
+ * - hasRail : rail de navigation latéral (≥ 820) ; sinon barre supérieure + menu plein écran.
+ * - pagePadding / contentMaxWidth : marges et largeur de lecture du contenu.
  */
 export function useResponsive() {
   const { width, height } = useWindowDimensions();
   const isCompact = width < BREAKPOINTS.compact;
   const isTablet = width >= BREAKPOINTS.tablet;
+  const hasRail = width >= BREAKPOINTS.rail;
   const isDesktop = width >= BREAKPOINTS.desktop;
 
-  const gridColumns = isDesktop ? 4 : isTablet ? 3 : 2;
-  const pagePadding = isCompact ? SPACING.sm : isTablet ? SPACING.xl : SPACING.md;
-  /** Largeur maximale du contenu sur grand écran (web, tablette). */
-  const contentMaxWidth = isDesktop ? 1100 : undefined;
+  const pagePadding = isCompact ? SPACING.md : hasRail ? SPACING.xl : SPACING.lg;
+  /** Largeur de lecture, à la manière d'un document. */
+  const contentMaxWidth = isDesktop ? 920 : undefined;
+  /** Colonnes conseillées pour un sommaire ou un tableau. */
+  const columns = isDesktop ? 2 : 1;
 
-  return { width, height, isCompact, isTablet, isDesktop, gridColumns, pagePadding, contentMaxWidth };
+  return { width, height, isCompact, isTablet, hasRail, isDesktop, pagePadding, contentMaxWidth, columns };
 }

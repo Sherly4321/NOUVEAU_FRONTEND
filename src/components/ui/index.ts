@@ -14,3 +14,5 @@ export { ScreenHeader } from "./ScreenHeader";
 export { Screen } from "./Screen";
 export { ModalCard } from "./ModalCard";
 export { useServerError } from "./useServerError";
+export { LedgerRow } from "./LedgerRow";
+export { Figure } from "./Figure";

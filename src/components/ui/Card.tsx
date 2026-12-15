@@ -1,36 +1,37 @@
 import React from "react";
-import { StyleProp, StyleSheet, TouchableOpacity, View, ViewStyle } from "react-native";
-import { COLORS, RADIUS, SHADOWS, SPACING } from "../../theme/tokens";
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
+import { COLORS, PALETTE, RADIUS, SPACING } from "../../theme/tokens";
 
 export interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
-  /** Liseré coloré à gauche (couleur de module ou d'état). */
+  /** Filet de couleur en tête du feuillet (couleur de section ou d'état). */
   accentColor?: string;
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }
 
-/** Surface commune. Cliquable si `onPress` est fourni. */
+/** « Feuillet » : surface crème à filet fin, angles vifs, sans ombre. Filet coloré en haut si `accentColor`. */
 export const Card: React.FC<CardProps> = ({ children, onPress, accentColor, padded = true, style, accessibilityLabel }) => {
-  const content = [
-    styles.card,
-    padded && styles.padded,
-    accentColor ? { borderLeftWidth: 4, borderLeftColor: accentColor } : null,
-    style,
-  ];
+  const base = [styles.sheet, padded && styles.padded, accentColor ? { borderTopWidth: 3, borderTopColor: accentColor } : null, style];
   if (onPress) {
     return (
-      <TouchableOpacity style={content} onPress={onPress} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+      <Pressable
+        style={({ pressed }) => [...base, pressed && styles.pressed]}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+      >
         {children}
-      </TouchableOpacity>
+      </Pressable>
     );
   }
-  return <View style={content}>{children}</View>;
+  return <View style={base}>{children}</View>;
 };
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: COLORS.background, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: COLORS.border, ...SHADOWS.card },
-  padded: { padding: SPACING.md },
+  sheet: { backgroundColor: COLORS.background, borderRadius: RADIUS.sm, borderWidth: 1, borderColor: COLORS.border },
+  padded: { padding: SPACING.lg },
+  pressed: { backgroundColor: PALETTE.paperDeep },
 });
